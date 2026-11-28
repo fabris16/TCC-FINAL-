@@ -1,39 +1,73 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luigia - Cucina Italiana</title>
+    <title>Luigia — Alta Gastronomia Napoletana</title>
+    <!-- Tipografia Editorial: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div id="overlay" class="overlay"></div>
 
-    
+    <!-- Menu Lateral -->
     <nav id="sidebar" class="sidebar">
-        <button id="close-menu" class="close-btn">&times;</button>
+        <button id="close-menu" class="close-btn" aria-label="Fechar menu">&times;</button>
         <ul class="nav-links">
-            <li><a href="#" class="nav-item active" data-tab="home-tab">HOME</a></li>
-            <li><a href="#" class="nav-item" data-tab="cardapio-tab">IL MENU</a></li>
-            <li><a href="#" class="nav-item" data-tab="sconti-tab">SCONTI</a></li>
-            <li><a href="#" class="nav-item" data-tab="contato-tab">CONTATTI</a></li>
+            <li><a href="#" class="nav-item active" data-tab="home-tab">INÍCIO</a></li>
+            <li><a href="#" class="nav-item" data-tab="cardapio-tab">CARDÁPIO</a></li>
+            <li><a href="#" class="nav-item" data-tab="sconti-tab">JOGO DE DESCONTOS</a></li>
+            <li><a href="#" class="nav-item" data-tab="contato-tab">NOSSAS CASAS</a></li>
         </ul>
     </nav>
 
-   
+    <!-- Gaveta Lateral do Carrinho -->
+    <aside id="cart-drawer" class="cart-drawer">
+        <div class="cart-drawer-header">
+            <h3>SEU CARRINHO</h3>
+            <button id="close-cart" class="close-btn" aria-label="Fechar carrinho">&times;</button>
+        </div>
+
+        <div id="cart-items-container" class="cart-items-container">
+            <!-- Itens inseridos via JavaScript -->
+        </div>
+
+        <div id="cart-footer" class="cart-drawer-footer hidden">
+            <div class="cart-summary-line">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">R$ 0,00</span>
+            </div>
+            <div class="cart-summary-line discount-line hidden">
+                <span id="cart-discount-label">Desconto</span>
+                <span id="cart-discount-value">- R$ 0,00</span>
+            </div>
+            <div class="cart-summary-line total-line">
+                <span>Total</span>
+                <span id="cart-total">R$ 0,00</span>
+            </div>
+            <button type="button" id="btn-cart-to-checkout" class="btn-primary-full">PROSSEGUIR PARA PAGAMENTO</button>
+        </div>
+    </aside>
+
+    <!-- Toast de Notificação Rápida -->
+    <div id="toast-notification" class="toast-notification">Pizza adicionada ao carrinho</div>
+
+    <!-- Modal Detalhes da Pizza -->
     <div id="pizza-modal" class="modal">
-        <button id="close-modal" class="close-modal-btn">&times;</button>
+        <button id="close-modal" class="close-modal-btn" aria-label="Fechar">&times;</button>
         <div class="modal-content">
+            <span class="modal-eyebrow">A VERDADEIRA NAPOLETANA</span>
             <h3 id="modal-title"></h3>
             <p id="modal-desc" class="modal-desc-text"></p>
             <p id="modal-extra" class="modal-extra-info"></p>
             <div class="modal-divider"></div>
             
-           
             <span id="modal-price" class="modal-price"></span>
 
-           
             <div id="modal-discount-box" class="modal-discount-box hidden">
                 <div class="old-price-row">
                     <span id="modal-old-price" class="modal-old-price"></span>
@@ -41,21 +75,43 @@
                 </div>
                 <span id="modal-final-price" class="modal-final-price"></span>
             </div>
+
+            <div class="modal-actions">
+                <button type="button" id="btn-modal-add-cart" class="btn-secondary-modal">ADICIONAR AO CARRINHO</button>
+                <button type="button" id="btn-modal-pay-now" class="btn-primary-modal">CONTINUAR PARA PAGAMENTO</button>
+            </div>
         </div>
     </div>
 
-   
+    <!-- Barra Superior Discreta -->
+    <div class="top-contact-bar">
+        <div class="container">
+            <p>CASCAVEL: (45) 99933-8077 &nbsp;•&nbsp; FOZ DO IGUAÇU: (45) 98422-3212</p>
+        </div>
+    </div>
+
+    <!-- CABEÇALHO (HEADER) -->
     <header>
         <div class="container">
-            <div class="logo-container">
+            <div class="logo-container" id="logo-home">
                 <h1>LUIGIA</h1>
-                <p>Cascavel e Foz do Iguaçu</p>
+                <p>Cascavel &amp; Foz do Iguaçu</p>
             </div>
             
             <div class="header-controls">
-                <button type="button" id="btn-header-sconti" class="sconti-header-btn">SCONTI</button>
-                <div id="open-menu" class="menu-toggle">
-                    <span></span>
+                <button type="button" id="btn-header-sconti" class="sconti-header-btn">DESCONTOS</button>
+                
+                <!-- Ícone SVG Minimalista de Sacola -->
+                <button type="button" id="btn-open-cart" class="cart-header-btn" aria-label="Carrinho">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </button>
+
+                <div id="open-menu" class="menu-toggle" aria-label="Abrir menu">
                     <span></span>
                     <span></span>
                 </div>
@@ -63,235 +119,283 @@
         </div>
     </header>
 
-    
+    <!-- ABA 1: INÍCIO (HOME) -->
     <main id="home-tab" class="tab-content active">
-        <div class="top-contact-bar">
-            <div class="container">
-                <p>📞 CASCAVEL: (45) 99933-8077 | FOZ DO IGUAÇU: (45) 98422-3212</p>
-            </div>
-        </div>
-
+        <!-- BANNER PRINCIPAL SEM VÍDEO E SEM BOTÃO EXTRA -->
         <div class="hero-banner-container">
             <picture>
-                <source media="(min-width: 768px)" src="/Imagens/pizza3.png">
-                <img src="/Imagens/Pizza.png" alt="Pizza Luigia" class="hero-banner-img">
+                <source media="(min-width: 768px)" srcset="Imagens/pizza3.png">
+                <img src="Imagens/Pizza.png" alt="Pizza Luigia" class="hero-banner-img">
             </picture>
+            <div class="hero-vignette"></div>
             <div class="hero-overlay-text">
-                <span>LA VERA</span>
-                <h2>PIZZA NAPOLETANA</h2>
+                <span class="hero-kicker">PATRIMÔNIO DA UNESCO • FORNO A LENHA 480°C</span>
+                <h2>A VERDADEIRA PIZZA NAPOLITANA</h2>
+                <p class="hero-lead">Fermentação natural por 48 horas, farinhas selecionadas e ingredientes DOP importados da Itália.</p>
             </div>
         </div>
 
+        <!-- Seção Tradição -->
         <section class="tradition-section">
             <div class="container">
                 <div class="tradition-grid">
                     <div class="tradition-img-box">
-                        <img src="/Imagens/Pizza2.png" alt="Preparazione della Pizza Napoletana" class="tradition-img">
+                        <img src="Imagens/Pizza2.png" alt="Preparo da Pizza Napoletana" class="tradition-img">
                     </div>
                     <div class="tradition-text-box">
-                        <h3>TRADIZIONE, TECNICA E AMORE</h3>
-                        <p>Riconosciuta come patrimonio culturale dell'umanità dall'Unesco, la pizza napoletana segue una serie di regole e processi per raggiungere la sua perfezione finale.</p>
-                        <a href="#" class="btn-tradition" id="btn-go-menu">SCOPRI IL MENU</a>
+                        <span class="section-eyebrow">A ARTE DA MASSA</span>
+                        <h3>TRADIÇÃO, TÉCNICA E AMOR</h3>
+                        <p>Reconhecida como Patrimônio Cultural Mundial da UNESCO, a pizza napolitana segue uma série de regras e processos artesanais para alcançar sua leveza e perfeição final.</p>
+                        <a href="#" class="btn-editorial" id="btn-go-menu">DESCUBRA O CARDÁPIO</a>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- Seção Itália -->
         <section class="intro-section">
             <div class="container">
                 <div class="italy-info-container">
                     <div class="map-container">
-                        <img src="/Imagens/Italia.png" alt="Italia">
+                        <img src="Imagens/Italia.png" alt="Itália">
                     </div>
                     <div class="text-container">
+                        <span class="section-eyebrow">ORIGEM CERTIFICADA</span>
                         <p class="intro-text">
-                            Proprio come voi, nutriamo una grande passione per la cucina italiana. 
-                            Da Luigia uniamo ingredienti selezionati, ricette che inspirano e ospitalità.
+                            Assim como você, nutrimos uma grande paixão pela culinária italiana. 
+                            Na Luigia unimos ingredientes selecionados, receitas que inspiram e hospitalidade autêntica.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- Seção Experiência / Ambiente -->
         <section class="home-dark-banner">
             <div class="container">
+                <div class="dark-section-header">
+                    <span class="section-eyebrow">A EXPERIÊNCIA LUIGIA</span>
+                    <h3>HARMONIA DE SABORES</h3>
+                </div>
                 <div class="gallery-preview">
                     <div class="preview-card">
-                        <img src="/Imagens/Bebida.png" alt="Drink Selezionati" class="preview-img">
-                        <p class="preview-caption">BEVANDE E COCKTAIL<br><span>Drink esclusivi preparati per armonizzarsi con la vostra esperienza.</span></p>
+                        <div class="preview-img-frame">
+                            <img src="Imagens/Bebida.png" alt="Drinks Selecionados" class="preview-img">
+                        </div>
+                        <p class="preview-caption">BEBIDAS E COQUETÉIS<br><span>Drinks exclusivos preparados para harmonizar com a sua experiência.</span></p>
                     </div>
                     <div class="preview-card">
-                        <img src="/Imagens/Pizza2.png" alt="Pizza Forno a Legna" class="preview-img">
-                        <p class="preview-caption">INGREDIENTI D'ITALIA<br><span>Ingredienti selezionati e importati direttamente dall'Italia.</span></p>
+                        <div class="preview-img-frame">
+                            <img src="Imagens/Pizza2.png" alt="Pizza Forno a Lenha" class="preview-img">
+                        </div>
+                        <p class="preview-caption">INGREDIENTES DA ITÁLIA<br><span>Tomates San Marzano DOP e mozzarella de búfala importados diretamente da Itália.</span></p>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    
+    <!-- ABA 2: CARDÁPIO -->
     <section id="cardapio-tab" class="tab-content">
         <div class="container">
             <div class="menu-hero-header">
-                <h2>IL MENU</h2>
-                <p class="menu-subtitle">Ricetta 100% Originale! Pizze cotte a 480°C in 90 secondi.</p>
+                <span class="section-eyebrow">CARTA DE PIZZAS</span>
+                <h2>CARDÁPIO</h2>
+                <p class="menu-subtitle">Receita 100% Original • Assadas a 480°C em 90 segundos</p>
                 <div class="menu-mosaic-img">
-                    <img src="/Imagens/il menu.png" alt="Il Menu Luigia">
+                    <img src="Imagens/il menu.png" alt="Cardápio Luigia">
                 </div>
             </div>
 
             <div class="category-header">
-                <h3>Pizze</h3>
-                <p>Come a Napoli, tutte le pizze sono di formato individuale e di un solo gusto.</p>
+                <h3>Nossas Pizzas</h3>
+                <p>Como em Nápoles, todas as pizzas são de tamanho individual (30 cm) e de um único sabor.</p>
+
+                <!-- Filtros Minimalistas -->
+                <div class="menu-filters">
+                    <button type="button" class="filter-btn active" data-filter="all">TODAS</button>
+                    <span class="filter-sep">/</span>
+                    <button type="button" class="filter-btn" data-filter="veg">VEGETARIANAS</button>
+                    <span class="filter-sep">/</span>
+                    <button type="button" class="filter-btn" data-filter="spicy">PICANTES</button>
+                </div>
             </div>
 
             <div class="menu-grid">
-              
+                <!-- Card 1 -->
                 <div class="menu-card" 
+                     data-category="veg"
+                     data-id="marinara"
                      data-title="Marinara" 
-                     data-desc="Pomodoro pelati San Marzano DOP, aglio fresco affettato, origano di montagna e olio extravergine d'oliva italiano." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm) • Senza lattosio"
+                     data-desc="Tomate pelati San Marzano DOP, alho fresco fatiado, orégano da montanha e azeite extravirgem de oliva italiano." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm) • Sem lactose"
                      data-price="48.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/marinara.png" alt="Marinara">
+                        <img src="Imagens/marinara.png" alt="Marinara">
                     </div>
                     <h4>Marinara</h4>
-                    <p class="card-desc">Pomodoro pelati, aglio, origano e olio extravergine d'oliva</p>
+                    <p class="card-desc">Tomate pelati, alho, orégano e azeite extravirgem de oliva</p>
+                    <div class="card-price-display"></div>
                     <div class="card-tags">
-                        <span class="tag-diet">🌱 Vegetariano</span>
-                        <span class="tag-diet">🌱 Vegano</span>
+                        <span class="tag-diet">Vegetariano</span>
+                        <span class="tag-diet">Vegano</span>
                     </div>
                 </div>
 
-              
+                <!-- Card 2 -->
                 <div class="menu-card" 
+                     data-category="veg"
+                     data-id="margherita"
                      data-title="Margherita" 
-                     data-desc="Pomodoro pelati San Marzano DOP, mozzarella di bufala campana, foglie di basilico fresco e un filo d'olio extravergine d'oliva." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-desc="Tomate pelati San Marzano DOP, mozzarella de búfala campana, folhas de manjericão fresco e um fio de azeite extravirgem de oliva." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="54.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/margherita.png" alt="Margherita">
+                        <img src="Imagens/margherita.png" alt="Margherita">
                     </div>
                     <h4>Margherita</h4>
-                    <p class="card-desc">Pomodoro pelati, mozzarella di bufala e basilico fresco</p>
+                    <p class="card-desc">Tomate pelati, mozzarella de búfala e manjericão fresco</p>
+                    <div class="card-price-display"></div>
                     <div class="card-tags">
-                        <span class="tag-diet">🌱 Vegetariano</span>
+                        <span class="tag-diet">Vegetariano</span>
                     </div>
                 </div>
 
-             
+                <!-- Card 3 -->
                 <div class="menu-card" 
-                     data-title="Calabrese Speciale" 
-                     data-desc="Pomodoro pelati, mozzarella speciale fior di latte, salsiccia calabrese artigianale affumicata, cipolla rossa e glassa di aceto balsamico di Modena." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-category="classic"
+                     data-id="calabrese-esp"
+                     data-title="Calabresa Especial" 
+                     data-desc="Tomate pelati, mozzarella especial fior di latte, linguiça calabresa artesanal defumada, cebola roxa e redução de aceto balsâmico de Modena." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="58.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/calabresaesp.png" alt="Calabrese Speciale">
+                        <img src="Imagens/calabresaesp.png" alt="Calabresa Especial">
                     </div>
-                    <h4>Calabrese Speciale</h4>
-                    <p class="card-desc">Pomodoro pelati, mozzarella speciale, salsiccia artigianale e aceto balsamico</p>
+                    <h4>Calabresa Especial</h4>
+                    <p class="card-desc">Tomate pelati, mozzarella especial, linguiça artesanal e aceto balsâmico</p>
+                    <div class="card-price-display"></div>
                 </div>
 
-                
+                <!-- Card 4 -->
                 <div class="menu-card" 
-                     data-title="Salsiccia Calabrese" 
-                     data-desc="Pomodoro pelati San Marzano, mozzarella speciale fior di latte, salsiccia calabrese saltata e un pizzico di origano fresco." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-category="classic"
+                     data-id="salsiccia-cal"
+                     data-title="Linguiça Calabresa" 
+                     data-desc="Tomate pelati San Marzano, mozzarella especial fior di latte, linguiça calabresa salteada e um toque de orégano fresco." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="56.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/linguiçacal.png" alt="Salsiccia Calabrese">
+                        <img src="Imagens/linguiçacal.png" alt="Linguiça Calabresa">
                     </div>
-                    <h4>Salsiccia Calabrese</h4>
-                    <p class="card-desc">Pomodoro pelati, mozzarella speciale e salsiccia calabrese</p>
+                    <h4>Linguiça Calabresa</h4>
+                    <p class="card-desc">Tomate pelati, mozzarella especial e linguiça calabresa</p>
+                    <div class="card-price-display"></div>
                 </div>
 
-               
+                <!-- Card 5 -->
                 <div class="menu-card" 
-                     data-title="Quattro Formaggi" 
-                     data-desc="Armonia di quattro formaggi selezionati: mozzarella fior di latte, gorgonzola dolce DOP, formaggio brie cremoso e parmigiano reggiano stagionato 24 mesi." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm) • Base bianca"
+                     data-category="veg"
+                     data-id="quattro-formaggi"
+                     data-title="Quatro Queijos" 
+                     data-desc="Harmonia de quatro queijos selecionados: mozzarella fior di latte, gorgonzola dolce DOP, queijo brie cremoso e parmesão maturado 24 meses." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm) • Base branca"
                      data-price="62.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/quatro for.png" alt="Quattro Formaggi">
+                        <img src="Imagens/quatro for.png" alt="Quatro Queijos">
                     </div>
-                    <h4>Quattro Formaggi</h4>
-                    <p class="card-desc">Mozzarella speciale, gorgonzola, formaggio brie e parmigiano</p>
+                    <h4>Quatro Queijos</h4>
+                    <p class="card-desc">Mozzarella especial, gorgonzola, queijo brie e parmesão</p>
+                    <div class="card-price-display"></div>
                     <div class="card-tags">
-                        <span class="tag-diet">🌱 Vegetariano</span>
+                        <span class="tag-diet">Vegetariano</span>
                     </div>
                 </div>
 
-               
+                <!-- Card 6 -->
                 <div class="menu-card" 
+                     data-category="spicy"
+                     data-id="hot-pepperoni"
                      data-title="Hot Pepperoni" 
-                     data-desc="Salsa di pomodoro pelati, mozzarella speciale, salame pepperoni croccante, peperoncino fresco affettato e foglie di basilico." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-desc="Molho de tomate pelati, mozzarella especial, salame pepperoni crocante, pimenta dedo-de-moça fresca fatiada e folhas de manjericão." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="60.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/hot pepe.png" alt="Hot Pepperoni">
+                        <img src="Imagens/hot pepe.png" alt="Hot Pepperoni">
                     </div>
                     <h4>Hot Pepperoni</h4>
-                    <p class="card-desc">Salsa di pomodoro, mozzarella speciale, salame piccante e peperoncino</p>
+                    <p class="card-desc">Molho de tomate, mozzarella especial, salame picante e pimenta</p>
+                    <div class="card-price-display"></div>
                     <div class="card-tags">
-                        <span class="tag-spicy">🌶️ Leggermente piccante</span>
+                        <span class="tag-spicy">Levemente picante</span>
                     </div>
                 </div>
 
-                
+                <!-- Card 7 -->
                 <div class="menu-card" 
-                     data-title="Pancetta e Melassa" 
-                     data-desc="Pomodoro pelati, mozzarella fior di latte, pancetta affumicata croccante rifinita con un delicato filo di melassa di canna artigianale." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-category="classic"
+                     data-id="pancetta"
+                     data-title="Pancetta e Melado" 
+                     data-desc="Tomate pelati, mozzarella fior di latte, pancetta defumada crocante finalizada com um delicado fio de melado de cana artesanal." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="59.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/bacon.png" alt="Pancetta e Melassa">
+                        <img src="Imagens/bacon.png" alt="Pancetta e Melado">
                     </div>
-                    <h4>Pancetta e Melassa</h4>
-                    <p class="card-desc">Pomodoro pelati, mozzarella speciale, pancetta affumicata e melassa di canna</p>
+                    <h4>Pancetta e Melado</h4>
+                    <p class="card-desc">Tomate pelati, mozzarella especial, pancetta defumada e melado de cana</p>
+                    <div class="card-price-display"></div>
                 </div>
 
-               
+                <!-- Card 8 -->
                 <div class="menu-card" 
-                     data-title="Funghi All'Aglio" 
-                     data-desc="Delicata crema d'aglio arrostito, mozzarella speciale, funghi shimeji e champignon saltati, prezzemolo fresco e scaglie di parmigiano." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm) • Base bianca"
+                     data-category="veg"
+                     data-id="funghi"
+                     data-title="Funghi ao Alho" 
+                     data-desc="Delicado creme de alho assado, mozzarella especial, cogumelos shimeji e champignon salteados, salsinha fresca e lascas de parmesão." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm) • Base branca"
                      data-price="64.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/cogumellos.png" alt="Funghi All'Aglio">
+                        <img src="Imagens/cogumellos.png" alt="Funghi ao Alho">
                     </div>
-                    <h4>Funghi All'Aglio</h4>
-                    <p class="card-desc">Crema d'aglio, mozzarella speciale, funghi shimeji, champignon e prezzemolo</p>
+                    <h4>Funghi ao Alho</h4>
+                    <p class="card-desc">Creme de alho, mozzarella especial, cogumelos shimeji, champignon e salsinha</p>
+                    <div class="card-price-display"></div>
                     <div class="card-tags">
-                        <span class="tag-diet">🌱 Vegetariano</span>
+                        <span class="tag-diet">Vegetariano</span>
                     </div>
                 </div>
 
-              
+                <!-- Card 9 -->
                 <div class="menu-card" 
+                     data-category="classic"
+                     data-id="crudo"
                      data-title="Crudo di Parma" 
-                     data-desc="Pomodoro pelati, mozzarella fior di latte, rucola selvatica fresca, prosciutto crudo di Parma stagionato e scaglie di parmigiano reggiano." 
-                     data-extra="Impasto a lunga lievitazione naturale (48 ore) • Formato individuale (30 cm)"
+                     data-desc="Tomate pelati, mozzarella fior di latte, rúcula selvática fresca, presunto cru de Parma maturado e lascas de parmesão." 
+                     data-extra="Massa de longa fermentação natural (48 horas) • Tamanho individual (30 cm)"
                      data-price="66.00">
                     <div class="card-img-wrapper">
-                        <img src="/Imagens/crudo.png" alt="Crudo di Parma">
+                        <img src="Imagens/crudo.png" alt="Crudo di Parma">
                     </div>
                     <h4>Crudo di Parma</h4>
-                    <p class="card-desc">Pomodoro pelati, mozzarella speciale, rucola e prosciutto crudo di Parma</p>
+                    <p class="card-desc">Tomate pelati, mozzarella especial, rúcula e presunto cru de Parma</p>
+                    <div class="card-price-display"></div>
                 </div>
             </div>
         </div>
     </section>
 
-   
+    <!-- ABA 3: JOGO DE DESCONTOS -->
     <section id="sconti-tab" class="tab-content">
         <div class="container">
             <div class="game-header">
-                <h2>GIOCO DEGLI SCONTI</h2>
-                <p class="game-subtitle">Trova la prima coppia uguale e vinci fino al <strong>50% di sconto</strong> sulla tua pizza!</p>
-                <p class="game-rules">Hai a disposizione <strong>3 tentativi</strong> al giorno. Lo sconto vinto verrà applicato automaticamente ai prezzi del menu.</p>
+                <span class="section-eyebrow">PRIVILÉGIO EXCLUSIVO</span>
+                <h2>JOGO DE DESCONTOS</h2>
+                <p class="game-subtitle">Encontre o primeiro par igual e ganhe até <strong>50% de desconto</strong> na sua pizza.</p>
+                <p class="game-rules">Você tem <strong>3 tentativas</strong> por dia. O desconto conquistado será aplicado automaticamente aos preços do cardápio e do carrinho.</p>
                 
                 <div class="attempts-badge">
-                    Tentativi rimasti: <span id="attempts-count">3</span> / 3
+                    Tentativas restantes: <span id="attempts-count">3</span> / 3
                 </div>
             </div>
 
@@ -301,58 +405,259 @@
                 <h3 id="result-title"></h3>
                 <p id="result-message"></p>
                 <div id="coupon-container" class="coupon-container hidden">
-                    <span class="coupon-label">CODICE PROMOZIONALE:</span>
+                    <span class="coupon-label">CÓDIGO PROMOCIONAL</span>
                     <div class="coupon-code-row">
                         <strong id="coupon-code"></strong>
-                        <button type="button" id="copy-coupon-btn" class="copy-btn">COPIA</button>
+                        <button type="button" id="copy-coupon-btn" class="copy-btn">COPIAR</button>
                     </div>
                 </div>
-                <button type="button" id="btn-game-to-menu" class="btn-tradition">VAI AL MENU</button>
+                <button type="button" id="btn-game-to-menu" class="btn-editorial">IR PARA O CARDÁPIO</button>
             </div>
         </div>
     </section>
 
-    
+    <!-- ABA 4: NOSSAS CASAS / CONTATO -->
     <section id="contato-tab" class="tab-content">
         <div class="houses-hero-container">
-            <img src="/Imagens/cascavel e foz.png" alt="Ambiente Luigia" class="houses-hero-img">
+            <img src="Imagens/pizza3.png" alt="Ambiente Luigia" class="houses-hero-img">
             <div class="houses-hero-overlay">
-                <span>PRESENTI A</span>
+                <span>PRESENTES EM</span>
                 <h2>CASCAVEL E FOZ DO IGUAÇU</h2>
             </div>
         </div>
 
         <div class="container">
             <div class="houses-intro-text">
-                <h3>LA MIGLIORE PIZZA</h3>
-                <p class="script-subtitle">Per le migliori città!</p>
+                <span class="section-eyebrow">HOSPITALIDADE ITALIANA</span>
+                <h3>A MELHOR PIZZA</h3>
+                <p class="script-subtitle">Para as melhores cidades</p>
                 <p class="intro-description">
-                    Che amiamo la pizza lo sanno tutti, tuttavia l'idea di aprire una pizzeria napoletana è nata dalla 
-                    voglia irrefrenabile di condividere questa perfezione con le persone di queste città che tanto amiamo.
+                    Que amamos pizza todos sabem, porém a ideia de abrir uma pizzaria napolitana nasceu da 
+                    vontade irrefreável de compartilhar essa perfeição com as pessoas dessas cidades que tanto amamos.
                 </p>
             </div>
         </div>
 
         <div class="branches-full-width">
-            <div class="branch-card-bg" style="background-image: url('/Imagens/cascavel.png');">
+            <div class="branch-card-bg" style="background-image: url('Imagens/Bebida.png');">
                 <div class="branch-card-overlay">
+                    <span class="branch-tag">UNIDADE I</span>
                     <h3>CASCAVEL</h3>
                     <p>R. Vicente Machado, 1028 - Centro</p>
-                    <p class="phone-highlight">📞 (45) 99933-8077</p>
-                    <span class="hours-text">Dal martedì alla domenica<br>18:00 - 23:00</span>
+                    <p class="phone-highlight">(45) 99933-8077</p>
+                    <span class="hours-text">De terça a domingo<br>18:00 — 23:00</span>
                 </div>
             </div>
 
-            <div class="branch-card-bg" style="background-image: url('/Imagens/foz.png');">
+            <div class="branch-card-bg" style="background-image: url('Imagens/Pizza2.png');">
                 <div class="branch-card-overlay">
+                    <span class="branch-tag">UNIDADE II</span>
                     <h3>FOZ DO IGUAÇU</h3>
                     <p>Av. Paraná, 960 - Centro</p>
-                    <p class="phone-highlight">📞 (45) 98422-3212</p>
-                    <span class="hours-text">Tutti i giorni<br>18:00 - 23:00</span>
+                    <p class="phone-highlight">(45) 98422-3212</p>
+                    <span class="hours-text">Todos os dias<br>18:00 — 23:00</span>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- ABA 5: PAGAMENTO / CHECKOUT -->
+    <section id="checkout-tab" class="tab-content">
+        <div class="container">
+            <div class="checkout-header">
+                <span class="section-eyebrow">PEDIDO ONLINE</span>
+                <h2>FINALIZAR PEDIDO</h2>
+                <p>Preencha os dados de entrega e escolha sua forma de pagamento preferida.</p>
+            </div>
+
+            <div id="checkout-main-grid" class="checkout-grid">
+                <form id="checkout-form" class="checkout-form-card">
+                    <h3>1. Dados do Cliente e Entrega</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cust-name">Nome Completo *</label>
+                            <input type="text" id="cust-name" required placeholder="Ex: Marco Rossi">
+                        </div>
+                        <div class="form-group">
+                            <label for="cust-phone">Telefone / WhatsApp *</label>
+                            <input type="tel" id="cust-phone" required placeholder="(45) 99999-9999">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cust-city">Unidade Luigia *</label>
+                            <select id="cust-city">
+                                <option value="Cascavel">Cascavel - PR</option>
+                                <option value="Foz do Iguaçu">Foz do Iguaçu - PR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery-type">Modalidade *</label>
+                            <select id="delivery-type">
+                                <option value="Entrega em domicílio">Entrega em domicílio (Delivery)</option>
+                                <option value="Retirada na pizzaria">Retirada na pizzaria (Balcão)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="address-group" class="form-group">
+                        <label for="cust-address">Endereço de Entrega (Rua, Número, Bairro) *</label>
+                        <input type="text" id="cust-address" required placeholder="Ex: Rua Paraná, 1500 - Centro">
+                    </div>
+
+                    <h3 class="section-spacer">2. Forma de Pagamento</h3>
+                    
+                    <div class="payment-methods-grid">
+                        <label class="payment-option active" data-method="pix">
+                            <input type="radio" name="payment-method" value="PIX" checked>
+                            <span class="pay-title">PIX</span>
+                            <small>Aprovação imediata</small>
+                        </label>
+
+                        <label class="payment-option" data-method="credit">
+                            <input type="radio" name="payment-method" value="Cartão de Crédito">
+                            <span class="pay-title">Cartão de Crédito</span>
+                            <small>Até 3x sem juros</small>
+                        </label>
+
+                        <label class="payment-option" data-method="debit">
+                            <input type="radio" name="payment-method" value="Cartão de Débito">
+                            <span class="pay-title">Cartão de Débito</span>
+                            <small>Maquininha na entrega</small>
+                        </label>
+
+                        <label class="payment-option" data-method="cash">
+                            <input type="radio" name="payment-method" value="Dinheiro">
+                            <span class="pay-title">Dinheiro</span>
+                            <small>Pagamento na entrega</small>
+                        </label>
+                    </div>
+
+                    <!-- 1. PIX -->
+                    <div id="pay-details-pix" class="payment-details-box">
+                        <p class="pix-info">Copie a chave PIX abaixo para realizar o pagamento instantâneo:</p>
+                        <div class="pix-key-box">
+                            <code id="pix-key-text">00020126580014BR.GOV.BCB.PIX0136luigia-pizzaria-napoletana@pix.com</code>
+                            <button type="button" id="btn-copy-pix" class="copy-btn">COPIAR PIX</button>
+                        </div>
+                        <p class="pix-amount-note">Valor a transferir: <strong id="pix-total-display">R$ 0,00</strong></p>
+                    </div>
+
+                    <!-- 2. Cartão de Crédito -->
+                    <div id="pay-details-credit" class="payment-details-box hidden">
+                        <div class="form-group">
+                            <label for="card-number">Número do Cartão *</label>
+                            <input type="text" id="card-number" maxlength="19" placeholder="0000 0000 0000 0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-holder">Nome do Titular (como no cartão) *</label>
+                            <input type="text" id="card-holder" placeholder="MARCO ROSSI">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="card-expiry">Validade (MM/AA) *</label>
+                                <input type="text" id="card-expiry" maxlength="5" placeholder="12/29">
+                            </div>
+                            <div class="form-group">
+                                <label for="card-cvv">CVV *</label>
+                                <input type="text" id="card-cvv" maxlength="4" placeholder="123">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-installments">Parcelamento</label>
+                            <select id="card-installments">
+                                <option value="1x">1x sem juros</option>
+                                <option value="2x">2x sem juros</option>
+                                <option value="3x">3x sem juros</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 3. Cartão de Débito -->
+                    <div id="pay-details-debit" class="payment-details-box hidden">
+                        <p>Nosso entregador levará a maquininha (Visa, Mastercard, Elo) diretamente até o seu endereço no momento da entrega.</p>
+                    </div>
+
+                    <!-- 4. Dinheiro -->
+                    <div id="pay-details-cash" class="payment-details-box hidden">
+                        <div class="form-group">
+                            <label for="cash-change">Precisa de troco para qual valor? (Opcional)</label>
+                            <input type="text" id="cash-change" placeholder="Ex: R$ 100,00 (deixe em branco se não precisar)">
+                        </div>
+                    </div>
+
+                    <div class="checkout-buttons-row">
+                        <button type="button" id="btn-back-to-menu" class="btn-editorial">CONTINUAR COMPRANDO</button>
+                        <button type="submit" class="btn-confirm-order">CONFIRMAR E PAGAR AGORA</button>
+                    </div>
+                </form>
+
+                <!-- Coluna Direita: Resumo do Pedido -->
+                <div class="checkout-summary-card">
+                    <h3>Resumo do Pedido</h3>
+                    <div id="checkout-items-list" class="checkout-items-list"></div>
+
+                    <div class="checkout-totals">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="checkout-subtotal">R$ 0,00</span>
+                        </div>
+                        <div id="checkout-discount-row" class="summary-row discount-text hidden">
+                            <span id="checkout-discount-label">Desconto Promocional</span>
+                            <span id="checkout-discount-amount">- R$ 0,00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Entrega</span>
+                            <span class="free-delivery">Grátis</span>
+                        </div>
+                        <div class="summary-row grand-total">
+                            <span>Total a Pagar</span>
+                            <span id="checkout-grand-total">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tela de Sucesso -->
+            <div id="order-success-box" class="order-success-box hidden">
+                <div class="success-icon">✓</div>
+                <h2>PEDIDO CONFIRMADO</h2>
+                <p class="order-number-text">Número do Pedido: <strong id="confirmed-order-id">#LG-0000</strong></p>
+                <p id="confirmed-order-details" class="confirmed-details"></p>
+                <div class="receipt-box" id="confirmed-receipt"></div>
+                <button type="button" id="btn-new-order" class="btn-primary-modal">VOLTAR AO INÍCIO</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER ASSINADO -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h2>LUIGIA</h2>
+                    <p>Forno a Lenha 480°C • Fermentação Natural 48h</p>
+                </div>
+                <div class="footer-col">
+                    <h4>CASCAVEL</h4>
+                    <p>R. Vicente Machado, 1028 — Centro</p>
+                    <p>Ter - Dom: 18:00 às 23:00</p>
+                    <p class="footer-phone">(45) 99933-8077</p>
+                </div>
+                <div class="footer-col">
+                    <h4>FOZ DO IGUAÇU</h4>
+                    <p>Av. Paraná, 960 — Centro</p>
+                    <p>Todos os dias: 18:00 às 23:00</p>
+                    <p class="footer-phone">(45) 98422-3212</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Luigia Cucina Italiana — Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
 
     <script src="script.js"></script>
 </body>
