@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnHeaderSconti = document.getElementById('btn-header-sconti');
     const btnGameToMenu = document.getElementById('btn-game-to-menu');
 
-   
+    // ELEMENTOS DO MODAL
     const pizzaModal = document.getElementById('pizza-modal');
     const closeModalBtn = document.getElementById('close-modal');
     const modalTitle = document.getElementById('modal-title');
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const menuCards = document.querySelectorAll('.menu-card');
     const filterBtns = document.querySelectorAll('.filter-btn');
 
-    
+    // ELEMENTOS DO CARRINHO E CHECKOUT
     const btnOpenCart = document.getElementById('btn-open-cart');
     const closeCartBtn = document.getElementById('close-cart');
     const cartDrawer = document.getElementById('cart-drawer');
@@ -42,13 +42,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const toastNotification = document.getElementById('toast-notification');
 
     const STORAGE_KEY = 'luigia_sconti_daily_v1';
+    const CART_STORAGE_KEY = 'luigia_cart_items_v1';
     const MAX_ATTEMPTS = 3;
 
     let cart = [];
+    try {
+        const savedCart = JSON.parse(sessionStorage.getItem(CART_STORAGE_KEY) || '[]');
+        if (Array.isArray(savedCart)) cart = savedCart;
+    } catch (e) {
+        cart = [];
+    }
+
     let selectedPizza = null;
 
+    function saveCartState() {
+        try {
+            sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        } catch (e) {
+            // Ignora erro caso storage esteja indisponível
+        }
+    }
+
     function formatCurrency(value) {
-        return 'R$ ' + value.toFixed(2).replace('.', ',');
+        return 'R$ ' + Number(value).toFixed(2).replace('.', ',');
     }
 
     function getTodayString() {
@@ -60,10 +76,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getActiveDiscount() {
-        const today = getTodayString();
-        const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (savedData && savedData.date === today && savedData.wonDiscount) {
-            return Number(savedData.wonDiscount);
+        try {
+            const today = getTodayString();
+            const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (savedData && savedData.date === today && savedData.wonDiscount) {
+                return Number(savedData.wonDiscount);
+            }
+        } catch (e) {
+            return 0;
         }
         return 0;
     }
@@ -77,12 +97,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 2500);
     }
 
+    // Atualiza os preços exibidos diretamente nos cards do cardápio
     function refreshMenuCardPrices() {
         const activeDiscount = getActiveDiscount();
         menuCards.forEach(card => {
             const basePrice = parseFloat(card.getAttribute('data-price'));
             const priceContainer = card.querySelector('.card-price-display');
-            if (!priceContainer) return;
+            if (!priceContainer || isNaN(basePrice)) return;
 
             if (activeDiscount > 0) {
                 const discounted = basePrice * (1 - activeDiscount / 100);
@@ -93,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-   
+    // Filtros minimalistas do cardápio
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             filterBtns.forEach(b => b.classList.remove('active'));
@@ -110,63 +131,73 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
- 
+    // CONTROLE DO MENU LATERAL, MODAL E CARRINHO
     function openMenu() {
-        sidebar.classList.add('active');
-        overlay.classList.add('active');
+        if (cartDrawer) cartDrawer.classList.remove('active');
+        if (pizzaModal) pizzaModal.classList.remove('active');
+        if (sidebar) sidebar.classList.add('active');
+        if (overlay) overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
 
     function closeMenu() {
-        sidebar.classList.remove('active');
+        if (sidebar) sidebar.classList.remove('active');
         checkOverlayClose();
     }
 
     function openCart() {
+        if (sidebar) sidebar.classList.remove('active');
+        if (pizzaModal) pizzaModal.classList.remove('active');
         renderCartDrawer();
-        cartDrawer.classList.add('active');
-        overlay.classList.add('active');
+        if (cartDrawer) cartDrawer.classList.add('active');
+        if (overlay) overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
 
     function closeCart() {
-        cartDrawer.classList.remove('active');
+        if (cartDrawer) cartDrawer.classList.remove('active');
         checkOverlayClose();
     }
 
     function closeModal() {
-        pizzaModal.classList.remove('active');
+        if (pizzaModal) pizzaModal.classList.remove('active');
         checkOverlayClose();
     }
 
     function checkOverlayClose() {
-        if (
-            !sidebar.classList.contains('active') &&
-            !cartDrawer.classList.contains('active') &&
-            !pizzaModal.classList.contains('active')
-        ) {
-            overlay.classList.remove('active');
+        const menuOpen = sidebar && sidebar.classList.contains('active');
+        const cartOpen = cartDrawer && cartDrawer.classList.contains('active');
+        const modalOpen = pizzaModal && pizzaModal.classList.contains('active');
+
+        if (!menuOpen && !cartOpen && !modalOpen) {
+            if (overlay) overlay.classList.remove('active');
             document.body.style.overflow = 'auto';
         }
     }
 
     if (openMenuBtn) openMenuBtn.addEventListener('click', openMenu);
     if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
-    if (btnOpenCart) btnOpenCart.addEventListener('click', openCart);
+    if (btnOpenCart) {
+        btnOpenCart.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openCart();
+        });
+    }
     if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
 
     if (overlay) {
         overlay.addEventListener('click', () => {
-            sidebar.classList.remove('active');
-            cartDrawer.classList.remove('active');
-            pizzaModal.classList.remove('active');
+            if (sidebar) sidebar.classList.remove('active');
+            if (cartDrawer) cartDrawer.classList.remove('active');
+            if (pizzaModal) pizzaModal.classList.remove('active');
             overlay.classList.remove('active');
             document.body.style.overflow = 'auto';
         });
     }
 
-   
+    // TROCA DE ABAS
     function switchTab(targetTabId) {
         tabContents.forEach(tab => tab.classList.remove('active'));
         navItems.forEach(nav => nav.classList.remove('active'));
@@ -212,8 +243,11 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGameToMenu.addEventListener('click', () => switchTab('cardapio-tab'));
     }
 
-    
+    // ==========================================================================
+    // GESTÃO DO CARRINHO
+    // ==========================================================================
     function addToCart(pizza) {
+        if (!pizza || !pizza.id) return;
         const existing = cart.find(item => item.id === pizza.id);
         if (existing) {
             existing.qty += 1;
@@ -221,11 +255,13 @@ document.addEventListener('DOMContentLoaded', () => {
             cart.push({
                 id: pizza.id,
                 title: pizza.title,
-                price: pizza.price,
+                price: Number(pizza.price),
                 qty: 1
             });
         }
+        saveCartState();
         updateCartBadge();
+        renderCartDrawer();
     }
 
     function updateCartBadge() {
@@ -246,11 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cart.length === 0) {
             cartItemsContainer.innerHTML = '<p class="empty-cart-msg">Seu carrinho está vazio.<br>Escolha uma pizza no cardápio.</p>';
-            cartFooter.classList.add('hidden');
+            if (cartFooter) cartFooter.classList.add('hidden');
             return;
         }
 
-        cartFooter.classList.remove('hidden');
+        if (cartFooter) cartFooter.classList.remove('hidden');
         cartItemsContainer.innerHTML = '';
 
         cart.forEach(item => {
@@ -271,7 +307,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         cartItemsContainer.querySelectorAll('.qty-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 const id = btn.dataset.id;
                 const action = btn.dataset.action;
                 const itemIndex = cart.findIndex(i => i.id === id);
@@ -285,26 +322,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         cart.splice(itemIndex, 1);
                     }
                 }
+                saveCartState();
                 updateCartBadge();
                 renderCartDrawer();
             });
         });
 
         const { subtotal, discountPercent, discountAmount, total } = calculateTotals();
-        cartSubtotalEl.textContent = formatCurrency(subtotal);
+        if (cartSubtotalEl) cartSubtotalEl.textContent = formatCurrency(subtotal);
 
-        if (discountPercent > 0) {
-            cartDiscountLine.classList.remove('hidden');
-            cartDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
-            cartDiscountValue.textContent = `- ${formatCurrency(discountAmount)}`;
-        } else {
-            cartDiscountLine.classList.add('hidden');
+        if (cartDiscountLine) {
+            if (discountPercent > 0) {
+                cartDiscountLine.classList.remove('hidden');
+                if (cartDiscountLabel) cartDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
+                if (cartDiscountValue) cartDiscountValue.textContent = `- ${formatCurrency(discountAmount)}`;
+            } else {
+                cartDiscountLine.classList.add('hidden');
+            }
         }
 
-        cartTotalEl.textContent = formatCurrency(total);
+        if (cartTotalEl) cartTotalEl.textContent = formatCurrency(total);
     }
 
-    
+    // MODAL DAS PIZZAS
     menuCards.forEach(card => {
         card.addEventListener('click', () => {
             const id = card.getAttribute('data-id');
@@ -316,31 +356,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
             selectedPizza = { id, title, price: basePrice };
 
-            modalTitle.textContent = title;
-            modalDesc.textContent = desc;
-            modalExtra.textContent = extra;
+            if (modalTitle) modalTitle.textContent = title;
+            if (modalDesc) modalDesc.textContent = desc;
+            if (modalExtra) modalExtra.textContent = extra;
 
             if (activeDiscount > 0) {
                 const discountedPrice = basePrice * (1 - activeDiscount / 100);
-                modalPrice.classList.add('hidden');
-                modalDiscountBox.classList.remove('hidden');
-                modalOldPrice.textContent = formatCurrency(basePrice);
-                modalDiscountBadge.textContent = `-${activeDiscount}% DESCONTO`;
-                modalFinalPrice.textContent = formatCurrency(discountedPrice);
+                if (modalPrice) modalPrice.classList.add('hidden');
+                if (modalDiscountBox) modalDiscountBox.classList.remove('hidden');
+                if (modalOldPrice) modalOldPrice.textContent = formatCurrency(basePrice);
+                if (modalDiscountBadge) modalDiscountBadge.textContent = `-${activeDiscount}% DESCONTO`;
+                if (modalFinalPrice) modalFinalPrice.textContent = formatCurrency(discountedPrice);
             } else {
-                modalDiscountBox.classList.add('hidden');
-                modalPrice.classList.remove('hidden');
-                modalPrice.textContent = formatCurrency(basePrice);
+                if (modalDiscountBox) modalDiscountBox.classList.add('hidden');
+                if (modalPrice) {
+                    modalPrice.classList.remove('hidden');
+                    modalPrice.textContent = formatCurrency(basePrice);
+                }
             }
 
-            pizzaModal.classList.add('active');
-            overlay.classList.add('active');
+            if (pizzaModal) pizzaModal.classList.add('active');
+            if (overlay) overlay.classList.add('active');
             document.body.style.overflow = 'hidden';
         });
     });
 
     if (btnModalAddCart) {
-        btnModalAddCart.addEventListener('click', () => {
+        btnModalAddCart.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             if (!selectedPizza) return;
             addToCart(selectedPizza);
             closeModal();
@@ -349,7 +393,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnModalPayNow) {
-        btnModalPayNow.addEventListener('click', () => {
+        btnModalPayNow.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             if (!selectedPizza) return;
             addToCart(selectedPizza);
             closeModal();
@@ -358,13 +404,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnCartToCheckout) {
-        btnCartToCheckout.addEventListener('click', () => {
+        btnCartToCheckout.addEventListener('click', (e) => {
+            e.preventDefault();
             if (cart.length === 0) return;
             openCheckoutPage();
         });
     }
 
-  
+    // ==========================================================================
+    // PÁGINA DE PAGAMENTO (CHECKOUT)
+    // ==========================================================================
     const checkoutMainGrid = document.getElementById('checkout-main-grid');
     const orderSuccessBox = document.getElementById('order-success-box');
     const checkoutItemsList = document.getElementById('checkout-items-list');
@@ -396,13 +445,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        checkoutMainGrid.classList.remove('hidden');
-        orderSuccessBox.classList.add('hidden');
+        if (checkoutMainGrid) checkoutMainGrid.classList.remove('hidden');
+        if (orderSuccessBox) orderSuccessBox.classList.add('hidden');
         renderCheckoutSummary();
         switchTab('checkout-tab');
     }
 
     function renderCheckoutSummary() {
+        if (!checkoutItemsList) return;
         checkoutItemsList.innerHTML = '';
         cart.forEach(item => {
             const div = document.createElement('div');
@@ -415,28 +465,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const { subtotal, discountPercent, discountAmount, total } = calculateTotals();
-        checkoutSubtotal.textContent = formatCurrency(subtotal);
+        if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(subtotal);
 
-        if (discountPercent > 0) {
-            checkoutDiscountRow.classList.remove('hidden');
-            checkoutDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
-            checkoutDiscountAmount.textContent = `- ${formatCurrency(discountAmount)}`;
-        } else {
-            checkoutDiscountRow.classList.add('hidden');
+        if (checkoutDiscountRow) {
+            if (discountPercent > 0) {
+                checkoutDiscountRow.classList.remove('hidden');
+                if (checkoutDiscountLabel) checkoutDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
+                if (checkoutDiscountAmount) checkoutDiscountAmount.textContent = `- ${formatCurrency(discountAmount)}`;
+            } else {
+                checkoutDiscountRow.classList.add('hidden');
+            }
         }
 
-        checkoutGrandTotal.textContent = formatCurrency(total);
+        if (checkoutGrandTotal) checkoutGrandTotal.textContent = formatCurrency(total);
         if (pixTotalDisplay) pixTotalDisplay.textContent = formatCurrency(total);
     }
 
     if (deliveryTypeSelect) {
         deliveryTypeSelect.addEventListener('change', () => {
             if (deliveryTypeSelect.value === 'Retirada na pizzaria') {
-                addressGroup.classList.add('hidden');
-                custAddressInput.removeAttribute('required');
+                if (addressGroup) addressGroup.classList.add('hidden');
+                if (custAddressInput) custAddressInput.removeAttribute('required');
             } else {
-                addressGroup.classList.remove('hidden');
-                custAddressInput.setAttribute('required', 'true');
+                if (addressGroup) addressGroup.classList.remove('hidden');
+                if (custAddressInput) custAddressInput.setAttribute('required', 'true');
             }
         });
     }
@@ -449,15 +501,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (radio) radio.checked = true;
 
             const method = option.dataset.method;
-            payDetailsPix.classList.add('hidden');
-            payDetailsCredit.classList.add('hidden');
-            payDetailsDebit.classList.add('hidden');
-            payDetailsCash.classList.add('hidden');
+            if (payDetailsPix) payDetailsPix.classList.add('hidden');
+            if (payDetailsCredit) payDetailsCredit.classList.add('hidden');
+            if (payDetailsDebit) payDetailsDebit.classList.add('hidden');
+            if (payDetailsCash) payDetailsCash.classList.add('hidden');
 
-            if (method === 'pix') payDetailsPix.classList.remove('hidden');
-            if (method === 'credit') payDetailsCredit.classList.remove('hidden');
-            if (method === 'debit') payDetailsDebit.classList.remove('hidden');
-            if (method === 'cash') payDetailsCash.classList.remove('hidden');
+            if (method === 'pix' && payDetailsPix) payDetailsPix.classList.remove('hidden');
+            if (method === 'credit' && payDetailsCredit) payDetailsCredit.classList.remove('hidden');
+            if (method === 'debit' && payDetailsDebit) payDetailsDebit.classList.remove('hidden');
+            if (method === 'cash' && payDetailsCash) payDetailsCash.classList.remove('hidden');
         });
     });
 
@@ -518,8 +570,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const custName = document.getElementById('cust-name').value.trim();
             const custCity = document.getElementById('cust-city').value;
-            const deliveryType = deliveryTypeSelect.value;
-            const custAddress = custAddressInput.value.trim();
+            const deliveryType = deliveryTypeSelect ? deliveryTypeSelect.value : 'Entrega em domicílio';
+            const custAddress = custAddressInput ? custAddressInput.value.trim() : '';
             const { total } = calculateTotals();
 
             const orderNum = '#LG-' + Math.floor(1000 + Math.random() * 9000);
@@ -542,11 +594,12 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             cart = [];
+            saveCartState();
             updateCartBadge();
             checkoutForm.reset();
 
-            checkoutMainGrid.classList.add('hidden');
-            orderSuccessBox.classList.remove('hidden');
+            if (checkoutMainGrid) checkoutMainGrid.classList.add('hidden');
+            if (orderSuccessBox) orderSuccessBox.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
@@ -557,7 +610,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-   
+    // ==========================================================================
+    // JOGO DE DESCONTOS (JOGO DA MEMÓRIA)
+    // ==========================================================================
     const memoryBoard = document.getElementById('memory-board');
     const attemptsCountEl = document.getElementById('attempts-count');
     const resultBox = document.getElementById('game-result-box');
@@ -589,11 +644,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!memoryBoard) return;
 
         const today = getTodayString();
-        const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        let savedData = null;
+        try {
+            savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        } catch (e) {
+            savedData = null;
+        }
 
         if (savedData && savedData.date === today && savedData.finished) {
             attemptsLeft = savedData.attemptsLeft;
-            attemptsCountEl.textContent = attemptsLeft;
+            if (attemptsCountEl) attemptsCountEl.textContent = attemptsLeft;
             gameOver = true;
             lockBoard = true;
 
@@ -609,17 +669,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const deck = generateShuffledDeck();
         attemptsLeft = MAX_ATTEMPTS;
-        attemptsCountEl.textContent = attemptsLeft;
+        if (attemptsCountEl) attemptsCountEl.textContent = attemptsLeft;
         gameOver = false;
         lockBoard = false;
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            date: today,
-            attemptsLeft: attemptsLeft,
-            finished: false,
-            wonDiscount: null,
-            deck: deck
-        }));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                date: today,
+                attemptsLeft: attemptsLeft,
+                finished: false,
+                wonDiscount: null,
+                deck: deck
+            }));
+        } catch (e) {
+            // Ignora erro de storage
+        }
 
         renderBoard(deck, false);
     }
@@ -678,10 +742,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             saveDailyResult(true, wonDiscount);
             refreshMenuCardPrices();
+            renderCartDrawer();
             setTimeout(() => showWinState(wonDiscount, false), 500);
         } else {
             attemptsLeft--;
-            attemptsCountEl.textContent = attemptsLeft;
+            if (attemptsCountEl) attemptsCountEl.textContent = attemptsLeft;
 
             if (attemptsLeft <= 0) {
                 gameOver = true;
@@ -704,31 +769,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function saveDailyResult(finished, wonDiscount) {
-        const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        current.date = getTodayString();
-        current.attemptsLeft = attemptsLeft;
-        current.finished = finished;
-        current.wonDiscount = wonDiscount;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        try {
+            const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            current.date = getTodayString();
+            current.attemptsLeft = attemptsLeft;
+            current.finished = finished;
+            current.wonDiscount = wonDiscount;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        } catch (e) {
+            // Ignora erro de storage
+        }
     }
 
     function showWinState(discount, alreadyPlayed) {
-        resultBox.classList.remove('hidden');
-        couponContainer.classList.remove('hidden');
-        resultTitle.textContent = alreadyPlayed
-            ? `Você já ganhou ${discount}% de desconto hoje`
-            : `Parabéns! Você ganhou ${discount}% de desconto`;
-        resultMessage.textContent = "O desconto já foi aplicado aos preços no cardápio e no carrinho.";
-        couponCodeEl.textContent = `LUIGIA${discount}`;
+        if (resultBox) resultBox.classList.remove('hidden');
+        if (couponContainer) couponContainer.classList.remove('hidden');
+        if (resultTitle) {
+            resultTitle.textContent = alreadyPlayed
+                ? `Você já ganhou ${discount}% de desconto hoje`
+                : `Parabéns! Você ganhou ${discount}% de desconto`;
+        }
+        if (resultMessage) {
+            resultMessage.textContent = "O desconto já foi aplicado aos preços no cardápio e no carrinho.";
+        }
+        if (couponCodeEl) couponCodeEl.textContent = `LUIGIA${discount}`;
     }
 
     function showLoseState(alreadyPlayed) {
-        resultBox.classList.remove('hidden');
-        couponContainer.classList.add('hidden');
-        resultTitle.textContent = alreadyPlayed
-            ? "Tentativas esgotadas por hoje"
-            : "Que pena, suas 3 tentativas acabaram";
-        resultMessage.textContent = "Você não encontrou nenhum par hoje, mas nossa verdadeira pizza napolitana espera por você. Tente novamente amanhã.";
+        if (resultBox) resultBox.classList.remove('hidden');
+        if (couponContainer) couponContainer.classList.add('hidden');
+        if (resultTitle) {
+            resultTitle.textContent = alreadyPlayed
+                ? "Tentativas esgotadas por hoje"
+                : "Que pena, suas 3 tentativas acabaram";
+        }
+        if (resultMessage) {
+            resultMessage.textContent = "Você não encontrou nenhum par hoje, mas nossa verdadeira pizza napolitana espera por você. Tente novamente amanhã.";
+        }
     }
 
     if (copyCouponBtn) {
@@ -743,6 +820,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    updateCartBadge();
+    renderCartDrawer();
     refreshMenuCardPrices();
     initMemoryGame();
 });
