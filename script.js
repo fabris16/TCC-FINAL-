@@ -5,11 +5,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const overlay = document.getElementById('overlay');
     const navItems = document.querySelectorAll('.nav-item');
     const tabContents = document.querySelectorAll('.tab-content');
+    const logoHome = document.getElementById('logo-home');
     const btnGoMenu = document.getElementById('btn-go-menu');
     const btnHeaderSconti = document.getElementById('btn-header-sconti');
     const btnGameToMenu = document.getElementById('btn-game-to-menu');
 
-    
+    // ELEMENTOS DO MODAL
     const pizzaModal = document.getElementById('pizza-modal');
     const closeModalBtn = document.getElementById('close-modal');
     const modalTitle = document.getElementById('modal-title');
@@ -20,17 +21,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalOldPrice = document.getElementById('modal-old-price');
     const modalDiscountBadge = document.getElementById('modal-discount-badge');
     const modalFinalPrice = document.getElementById('modal-final-price');
+    const btnModalAddCart = document.getElementById('btn-modal-add-cart');
+    const btnModalPayNow = document.getElementById('btn-modal-pay-now');
     const menuCards = document.querySelectorAll('.menu-card');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    // ELEMENTOS DO CARRINHO E CHECKOUT
+    const btnOpenCart = document.getElementById('btn-open-cart');
+    const closeCartBtn = document.getElementById('close-cart');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartBadge = document.getElementById('cart-badge');
+    const cartItemsContainer = document.getElementById('cart-items-container');
+    const cartFooter = document.getElementById('cart-footer');
+    const cartSubtotalEl = document.getElementById('cart-subtotal');
+    const cartDiscountLine = document.getElementById('cart-discount-line');
+    const cartDiscountLabel = document.getElementById('cart-discount-label');
+    const cartDiscountValue = document.getElementById('cart-discount-value');
+    const cartTotalEl = document.getElementById('cart-total');
+    const btnCartToCheckout = document.getElementById('btn-cart-to-checkout');
+    const toastNotification = document.getElementById('toast-notification');
 
     const STORAGE_KEY = 'luigia_sconti_daily_v1';
     const MAX_ATTEMPTS = 3;
 
-   
+    let cart = [];
+    let selectedPizza = null;
+
     function formatCurrency(value) {
         return 'R$ ' + value.toFixed(2).replace('.', ',');
     }
 
-  
+    function getTodayString() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     function getActiveDiscount() {
         const today = getTodayString();
         const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -40,7 +68,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return 0;
     }
 
-   
+    function showToast(message) {
+        if (!toastNotification) return;
+        toastNotification.textContent = message;
+        toastNotification.classList.add('show');
+        setTimeout(() => {
+            toastNotification.classList.remove('show');
+        }, 2500);
+    }
+
+    // Atualiza os preços exibidos diretamente nos cards do cardápio
+    function refreshMenuCardPrices() {
+        const activeDiscount = getActiveDiscount();
+        menuCards.forEach(card => {
+            const basePrice = parseFloat(card.getAttribute('data-price'));
+            const priceContainer = card.querySelector('.card-price-display');
+            if (!priceContainer) return;
+
+            if (activeDiscount > 0) {
+                const discounted = basePrice * (1 - activeDiscount / 100);
+                priceContainer.innerHTML = `<span class="card-old-inline">${formatCurrency(basePrice)}</span> <span class="card-new-inline">${formatCurrency(discounted)}</span>`;
+            } else {
+                priceContainer.textContent = formatCurrency(basePrice);
+            }
+        });
+    }
+
+    // Filtros minimalistas do cardápio
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+
+            menuCards.forEach(card => {
+                if (filter === 'all' || card.dataset.category === filter) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        });
+    });
+
+    // CONTROLE DO MENU LATERAL E CARRINHO
     function openMenu() {
         sidebar.classList.add('active');
         overlay.classList.add('active');
@@ -49,7 +120,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeMenu() {
         sidebar.classList.remove('active');
-        if (!pizzaModal.classList.contains('active')) {
+        checkOverlayClose();
+    }
+
+    function openCart() {
+        renderCartDrawer();
+        cartDrawer.classList.add('active');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+        cartDrawer.classList.remove('active');
+        checkOverlayClose();
+    }
+
+    function closeModal() {
+        pizzaModal.classList.remove('active');
+        checkOverlayClose();
+    }
+
+    function checkOverlayClose() {
+        if (
+            !sidebar.classList.contains('active') &&
+            !cartDrawer.classList.contains('active') &&
+            !pizzaModal.classList.contains('active')
+        ) {
             overlay.classList.remove('active');
             document.body.style.overflow = 'auto';
         }
@@ -57,8 +153,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (openMenuBtn) openMenuBtn.addEventListener('click', openMenu);
     if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+    if (btnOpenCart) btnOpenCart.addEventListener('click', openCart);
+    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
 
-   
+    if (overlay) {
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            cartDrawer.classList.remove('active');
+            pizzaModal.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+    }
+
+    // TROCA DE ABAS
     function switchTab(targetTabId) {
         tabContents.forEach(tab => tab.classList.remove('active'));
         navItems.forEach(nav => nav.classList.remove('active'));
@@ -71,15 +180,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeNav = document.querySelector(`.nav-item[data-tab="${targetTabId}"]`);
         if (activeNav) activeNav.classList.add('active');
 
+        if (targetTabId === 'cardapio-tab') {
+            refreshMenuCardPrices();
+        }
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
         closeMenu();
+        closeCart();
     }
+
+    if (logoHome) logoHome.addEventListener('click', () => switchTab('home-tab'));
 
     navItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
-            const targetTabId = item.getAttribute('data-tab');
-            switchTab(targetTabId);
+            switchTab(item.getAttribute('data-tab'));
         });
     });
 
@@ -91,35 +206,129 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnHeaderSconti) {
-        btnHeaderSconti.addEventListener('click', () => {
-            switchTab('sconti-tab');
-        });
+        btnHeaderSconti.addEventListener('click', () => switchTab('sconti-tab'));
     }
 
     if (btnGameToMenu) {
-        btnGameToMenu.addEventListener('click', () => {
-            switchTab('cardapio-tab');
-        });
+        btnGameToMenu.addEventListener('click', () => switchTab('cardapio-tab'));
     }
 
-    
+    // ==========================================================================
+    // GESTÃO DO CARRINHO
+    // ==========================================================================
+    function addToCart(pizza) {
+        const existing = cart.find(item => item.id === pizza.id);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({
+                id: pizza.id,
+                title: pizza.title,
+                price: pizza.price,
+                qty: 1
+            });
+        }
+        updateCartBadge();
+    }
+
+    function updateCartBadge() {
+        const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+        if (cartBadge) cartBadge.textContent = totalItems;
+    }
+
+    function calculateTotals() {
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const discountPercent = getActiveDiscount();
+        const discountAmount = subtotal * (discountPercent / 100);
+        const total = subtotal - discountAmount;
+        return { subtotal, discountPercent, discountAmount, total };
+    }
+
+    function renderCartDrawer() {
+        if (!cartItemsContainer) return;
+
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p class="empty-cart-msg">Seu carrinho está vazio.<br>Escolha uma pizza no cardápio.</p>';
+            cartFooter.classList.add('hidden');
+            return;
+        }
+
+        cartFooter.classList.remove('hidden');
+        cartItemsContainer.innerHTML = '';
+
+        cart.forEach(item => {
+            const row = document.createElement('div');
+            row.classList.add('cart-item');
+            row.innerHTML = `
+                <div class="cart-item-info">
+                    <h4>${item.title}</h4>
+                    <span>${formatCurrency(item.price)} x ${item.qty}</span>
+                </div>
+                <div class="cart-item-controls">
+                    <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">-</button>
+                    <span>${item.qty}</span>
+                    <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+                </div>
+            `;
+            cartItemsContainer.appendChild(row);
+        });
+
+        cartItemsContainer.querySelectorAll('.qty-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                const action = btn.dataset.action;
+                const itemIndex = cart.findIndex(i => i.id === id);
+                if (itemIndex === -1) return;
+
+                if (action === 'inc') {
+                    cart[itemIndex].qty += 1;
+                } else if (action === 'dec') {
+                    cart[itemIndex].qty -= 1;
+                    if (cart[itemIndex].qty <= 0) {
+                        cart.splice(itemIndex, 1);
+                    }
+                }
+                updateCartBadge();
+                renderCartDrawer();
+            });
+        });
+
+        const { subtotal, discountPercent, discountAmount, total } = calculateTotals();
+        cartSubtotalEl.textContent = formatCurrency(subtotal);
+
+        if (discountPercent > 0) {
+            cartDiscountLine.classList.remove('hidden');
+            cartDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
+            cartDiscountValue.textContent = `- ${formatCurrency(discountAmount)}`;
+        } else {
+            cartDiscountLine.classList.add('hidden');
+        }
+
+        cartTotalEl.textContent = formatCurrency(total);
+    }
+
+    // MODAL DAS PIZZAS
     menuCards.forEach(card => {
         card.addEventListener('click', () => {
+            const id = card.getAttribute('data-id');
+            const title = card.getAttribute('data-title');
+            const desc = card.getAttribute('data-desc');
+            const extra = card.getAttribute('data-extra') || '';
             const basePrice = parseFloat(card.getAttribute('data-price'));
             const activeDiscount = getActiveDiscount();
 
-            modalTitle.textContent = card.getAttribute('data-title');
-            modalDesc.textContent = card.getAttribute('data-desc');
-            modalExtra.textContent = card.getAttribute('data-extra') || '';
+            selectedPizza = { id, title, price: basePrice };
+
+            modalTitle.textContent = title;
+            modalDesc.textContent = desc;
+            modalExtra.textContent = extra;
 
             if (activeDiscount > 0) {
                 const discountedPrice = basePrice * (1 - activeDiscount / 100);
-
                 modalPrice.classList.add('hidden');
                 modalDiscountBox.classList.remove('hidden');
-
                 modalOldPrice.textContent = formatCurrency(basePrice);
-                modalDiscountBadge.textContent = `-${activeDiscount}% SCONTO`;
+                modalDiscountBadge.textContent = `-${activeDiscount}% DESCONTO`;
                 modalFinalPrice.textContent = formatCurrency(discountedPrice);
             } else {
                 modalDiscountBox.classList.add('hidden');
@@ -133,21 +342,229 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    function closeModal() {
-        pizzaModal.classList.remove('active');
-        overlay.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-
-    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-    if (overlay) {
-        overlay.addEventListener('click', () => {
-            closeMenu();
+    if (btnModalAddCart) {
+        btnModalAddCart.addEventListener('click', () => {
+            if (!selectedPizza) return;
+            addToCart(selectedPizza);
             closeModal();
+            showToast(`${selectedPizza.title} adicionada ao carrinho`);
         });
     }
 
-  
+    if (btnModalPayNow) {
+        btnModalPayNow.addEventListener('click', () => {
+            if (!selectedPizza) return;
+            addToCart(selectedPizza);
+            closeModal();
+            openCheckoutPage();
+        });
+    }
+
+    if (btnCartToCheckout) {
+        btnCartToCheckout.addEventListener('click', () => {
+            if (cart.length === 0) return;
+            openCheckoutPage();
+        });
+    }
+
+    // ==========================================================================
+    // PÁGINA DE PAGAMENTO (CHECKOUT)
+    // ==========================================================================
+    const checkoutMainGrid = document.getElementById('checkout-main-grid');
+    const orderSuccessBox = document.getElementById('order-success-box');
+    const checkoutItemsList = document.getElementById('checkout-items-list');
+    const checkoutSubtotal = document.getElementById('checkout-subtotal');
+    const checkoutDiscountRow = document.getElementById('checkout-discount-row');
+    const checkoutDiscountLabel = document.getElementById('checkout-discount-label');
+    const checkoutDiscountAmount = document.getElementById('checkout-discount-amount');
+    const checkoutGrandTotal = document.getElementById('checkout-grand-total');
+    const pixTotalDisplay = document.getElementById('pix-total-display');
+    const btnBackToMenu = document.getElementById('btn-back-to-menu');
+    const btnNewOrder = document.getElementById('btn-new-order');
+
+    const deliveryTypeSelect = document.getElementById('delivery-type');
+    const addressGroup = document.getElementById('address-group');
+    const custAddressInput = document.getElementById('cust-address');
+
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const payDetailsPix = document.getElementById('pay-details-pix');
+    const payDetailsCredit = document.getElementById('pay-details-credit');
+    const payDetailsDebit = document.getElementById('pay-details-debit');
+    const payDetailsCash = document.getElementById('pay-details-cash');
+    const btnCopyPix = document.getElementById('btn-copy-pix');
+    const checkoutForm = document.getElementById('checkout-form');
+
+    function openCheckoutPage() {
+        if (cart.length === 0) {
+            showToast('Seu carrinho está vazio');
+            switchTab('cardapio-tab');
+            return;
+        }
+
+        checkoutMainGrid.classList.remove('hidden');
+        orderSuccessBox.classList.add('hidden');
+        renderCheckoutSummary();
+        switchTab('checkout-tab');
+    }
+
+    function renderCheckoutSummary() {
+        checkoutItemsList.innerHTML = '';
+        cart.forEach(item => {
+            const div = document.createElement('div');
+            div.classList.add('checkout-summary-item');
+            div.innerHTML = `
+                <span>${item.qty}x ${item.title}</span>
+                <strong>${formatCurrency(item.price * item.qty)}</strong>
+            `;
+            checkoutItemsList.appendChild(div);
+        });
+
+        const { subtotal, discountPercent, discountAmount, total } = calculateTotals();
+        checkoutSubtotal.textContent = formatCurrency(subtotal);
+
+        if (discountPercent > 0) {
+            checkoutDiscountRow.classList.remove('hidden');
+            checkoutDiscountLabel.textContent = `Desconto (${discountPercent}%)`;
+            checkoutDiscountAmount.textContent = `- ${formatCurrency(discountAmount)}`;
+        } else {
+            checkoutDiscountRow.classList.add('hidden');
+        }
+
+        checkoutGrandTotal.textContent = formatCurrency(total);
+        if (pixTotalDisplay) pixTotalDisplay.textContent = formatCurrency(total);
+    }
+
+    if (deliveryTypeSelect) {
+        deliveryTypeSelect.addEventListener('change', () => {
+            if (deliveryTypeSelect.value === 'Retirada na pizzaria') {
+                addressGroup.classList.add('hidden');
+                custAddressInput.removeAttribute('required');
+            } else {
+                addressGroup.classList.remove('hidden');
+                custAddressInput.setAttribute('required', 'true');
+            }
+        });
+    }
+
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            paymentOptions.forEach(opt => opt.classList.remove('active'));
+            option.classList.add('active');
+            const radio = option.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+
+            const method = option.dataset.method;
+            payDetailsPix.classList.add('hidden');
+            payDetailsCredit.classList.add('hidden');
+            payDetailsDebit.classList.add('hidden');
+            payDetailsCash.classList.add('hidden');
+
+            if (method === 'pix') payDetailsPix.classList.remove('hidden');
+            if (method === 'credit') payDetailsCredit.classList.remove('hidden');
+            if (method === 'debit') payDetailsDebit.classList.remove('hidden');
+            if (method === 'cash') payDetailsCash.classList.remove('hidden');
+        });
+    });
+
+    const cardNumberInput = document.getElementById('card-number');
+    const cardExpiryInput = document.getElementById('card-expiry');
+
+    if (cardNumberInput) {
+        cardNumberInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            val = val.replace(/(\d{4})(?=\d)/g, '$1 ');
+            e.target.value = val;
+        });
+    }
+
+    if (cardExpiryInput) {
+        cardExpiryInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 2) {
+                val = val.slice(0, 2) + '/' + val.slice(2, 4);
+            }
+            e.target.value = val;
+        });
+    }
+
+    if (btnCopyPix) {
+        btnCopyPix.addEventListener('click', () => {
+            const pixKey = document.getElementById('pix-key-text').textContent;
+            navigator.clipboard.writeText(pixKey).then(() => {
+                btnCopyPix.textContent = 'COPIADO';
+                setTimeout(() => {
+                    btnCopyPix.textContent = 'COPIAR PIX';
+                }, 2000);
+            });
+        });
+    }
+
+    if (btnBackToMenu) {
+        btnBackToMenu.addEventListener('click', () => switchTab('cardapio-tab'));
+    }
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const selectedMethodRadio = document.querySelector('input[name="payment-method"]:checked');
+            const paymentMethod = selectedMethodRadio ? selectedMethodRadio.value : 'PIX';
+
+            if (paymentMethod === 'Cartão de Crédito') {
+                const cNum = document.getElementById('card-number').value.trim();
+                const cHolder = document.getElementById('card-holder').value.trim();
+                const cExp = document.getElementById('card-expiry').value.trim();
+                const cCvv = document.getElementById('card-cvv').value.trim();
+                if (cNum.length < 16 || !cHolder || cExp.length < 4 || cCvv.length < 3) {
+                    showToast('Preencha corretamente os dados do cartão de crédito.');
+                    return;
+                }
+            }
+
+            const custName = document.getElementById('cust-name').value.trim();
+            const custCity = document.getElementById('cust-city').value;
+            const deliveryType = deliveryTypeSelect.value;
+            const custAddress = custAddressInput.value.trim();
+            const { total } = calculateTotals();
+
+            const orderNum = '#LG-' + Math.floor(1000 + Math.random() * 9000);
+            const itemsSummary = cart.map(i => `${i.qty}x ${i.title}`).join(', ');
+
+            document.getElementById('confirmed-order-id').textContent = orderNum;
+            document.getElementById('confirmed-order-details').textContent =
+                `Obrigado, ${custName}! Seu pedido na unidade de ${custCity} está em preparo.`;
+
+            let deliveryLine = deliveryType === 'Entrega em domicílio'
+                ? `<strong>Endereço:</strong> ${custAddress}<br>`
+                : `<strong>Modalidade:</strong> Retirada na pizzaria (${custCity})<br>`;
+
+            document.getElementById('confirmed-receipt').innerHTML = `
+                <strong>Pizzas:</strong> ${itemsSummary}<br>
+                ${deliveryLine}
+                <strong>Pagamento:</strong> ${paymentMethod}<br>
+                <strong>Total Pago:</strong> ${formatCurrency(total)}<br>
+                <strong>Tempo estimado:</strong> 30 — 45 minutos
+            `;
+
+            cart = [];
+            updateCartBadge();
+            checkoutForm.reset();
+
+            checkoutMainGrid.classList.add('hidden');
+            orderSuccessBox.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (btnNewOrder) {
+        btnNewOrder.addEventListener('click', () => {
+            switchTab('home-tab');
+        });
+    }
+
+    // ==========================================================================
+    // JOGO DE DESCONTOS (JOGO DA MEMÓRIA)
+    // ==========================================================================
     const memoryBoard = document.getElementById('memory-board');
     const attemptsCountEl = document.getElementById('attempts-count');
     const resultBox = document.getElementById('game-result-box');
@@ -156,14 +573,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const couponContainer = document.getElementById('coupon-container');
     const couponCodeEl = document.getElementById('coupon-code');
     const copyCouponBtn = document.getElementById('copy-coupon-btn');
-
-    function getTodayString() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
 
     function generateShuffledDeck() {
         const possibleDiscounts = [10, 15, 20, 25, 30, 35, 40, 50];
@@ -235,11 +644,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="memory-card-inner">
                     <div class="memory-card-front">
                         <span>LUIGIA</span>
-                        <small>SCONTO</small>
+                        <small>DESCONTO</small>
                     </div>
                     <div class="memory-card-back">
                         <strong>${discount}%</strong>
-                        <span>DI SCONTO</span>
+                        <span>DE DESCONTO</span>
                     </div>
                 </div>
             `;
@@ -275,6 +684,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gameOver = true;
 
             saveDailyResult(true, wonDiscount);
+            refreshMenuCardPrices();
             setTimeout(() => showWinState(wonDiscount, false), 500);
         } else {
             attemptsLeft--;
@@ -313,9 +723,9 @@ document.addEventListener('DOMContentLoaded', () => {
         resultBox.classList.remove('hidden');
         couponContainer.classList.remove('hidden');
         resultTitle.textContent = alreadyPlayed
-            ? `Hai già vinto il ${discount}% di sconto oggi!`
-            : `Complimenti! Hai vinto il ${discount}% di sconto!`;
-        resultMessage.textContent = "Lo sconto è già stato applicato ai prezzi nel menu. Presenta questo codice al momento dell'ordine!";
+            ? `Você já ganhou ${discount}% de desconto hoje`
+            : `Parabéns! Você ganhou ${discount}% de desconto`;
+        resultMessage.textContent = "O desconto já foi aplicado aos preços no cardápio e no carrinho.";
         couponCodeEl.textContent = `LUIGIA${discount}`;
     }
 
@@ -323,22 +733,23 @@ document.addEventListener('DOMContentLoaded', () => {
         resultBox.classList.remove('hidden');
         couponContainer.classList.add('hidden');
         resultTitle.textContent = alreadyPlayed
-            ? "Tentativi esauriti per oggi"
-            : "Peccato! Hai esaurito i 3 tentativi";
-        resultMessage.textContent = "Non hai trovato nessuna coppia oggi, ma la nostra vera pizza napoletana ti aspetta. Riprova domani per una nuova possibilità!";
+            ? "Tentativas esgotadas por hoje"
+            : "Que pena, suas 3 tentativas acabaram";
+        resultMessage.textContent = "Você não encontrou nenhum par hoje, mas nossa verdadeira pizza napolitana espera por você. Tente novamente amanhã.";
     }
 
     if (copyCouponBtn) {
         copyCouponBtn.addEventListener('click', () => {
             const code = couponCodeEl.textContent;
             navigator.clipboard.writeText(code).then(() => {
-                copyCouponBtn.textContent = 'COPIATO!';
+                copyCouponBtn.textContent = 'COPIADO';
                 setTimeout(() => {
-                    copyCouponBtn.textContent = 'COPIA';
+                    copyCouponBtn.textContent = 'COPIAR';
                 }, 2000);
             });
         });
     }
 
+    refreshMenuCardPrices();
     initMemoryGame();
 });
