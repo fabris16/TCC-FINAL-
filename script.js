@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnHeaderSconti = document.getElementById('btn-header-sconti');
     const btnGameToMenu = document.getElementById('btn-game-to-menu');
 
-    // ELEMENTOS DO MODAL
+   
     const pizzaModal = document.getElementById('pizza-modal');
     const closeModalBtn = document.getElementById('close-modal');
     const modalTitle = document.getElementById('modal-title');
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const menuCards = document.querySelectorAll('.menu-card');
     const filterBtns = document.querySelectorAll('.filter-btn');
 
-    // ELEMENTOS DO CARRINHO E CHECKOUT
+    
     const btnOpenCart = document.getElementById('btn-open-cart');
     const closeCartBtn = document.getElementById('close-cart');
     const cartDrawer = document.getElementById('cart-drawer');
@@ -77,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 2500);
     }
 
-    // Atualiza os preços exibidos diretamente nos cards do cardápio
     function refreshMenuCardPrices() {
         const activeDiscount = getActiveDiscount();
         menuCards.forEach(card => {
@@ -94,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Filtros minimalistas do cardápio
+   
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             filterBtns.forEach(b => b.classList.remove('active'));
@@ -111,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // CONTROLE DO MENU LATERAL E CARRINHO
+ 
     function openMenu() {
         sidebar.classList.add('active');
         overlay.classList.add('active');
@@ -167,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // TROCA DE ABAS
+   
     function switchTab(targetTabId) {
         tabContents.forEach(tab => tab.classList.remove('active'));
         navItems.forEach(nav => nav.classList.remove('active'));
@@ -213,9 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGameToMenu.addEventListener('click', () => switchTab('cardapio-tab'));
     }
 
-    // ==========================================================================
-    // GESTÃO DO CARRINHO
-    // ==========================================================================
+    
     function addToCart(pizza) {
         const existing = cart.find(item => item.id === pizza.id);
         if (existing) {
@@ -307,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cartTotalEl.textContent = formatCurrency(total);
     }
 
-    // MODAL DAS PIZZAS
+    
     menuCards.forEach(card => {
         card.addEventListener('click', () => {
             const id = card.getAttribute('data-id');
@@ -367,9 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================================================
-    // PÁGINA DE PAGAMENTO (CHECKOUT)
-    // ==========================================================================
+  
     const checkoutMainGrid = document.getElementById('checkout-main-grid');
     const orderSuccessBox = document.getElementById('order-success-box');
     const checkoutItemsList = document.getElementById('checkout-items-list');
@@ -562,9 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================================================
-    // JOGO DE DESCONTOS (JOGO DA MEMÓRIA)
-    // ==========================================================================
+   
     const memoryBoard = document.getElementById('memory-board');
     const attemptsCountEl = document.getElementById('attempts-count');
     const resultBox = document.getElementById('game-result-box');
