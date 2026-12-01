@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
         } catch (e) {
-            // Ignora erro caso storage esteja indisponível
+            
         }
     }
 
@@ -243,9 +243,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGameToMenu.addEventListener('click', () => switchTab('cardapio-tab'));
     }
 
-    // ==========================================================================
+    
     // GESTÃO DO CARRINHO
-    // ==========================================================================
     function addToCart(pizza) {
         if (!pizza || !pizza.id) return;
         const existing = cart.find(item => item.id === pizza.id);
@@ -411,9 +410,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================================================
+    
     // PÁGINA DE PAGAMENTO (CHECKOUT)
-    // ==========================================================================
     const checkoutMainGrid = document.getElementById('checkout-main-grid');
     const orderSuccessBox = document.getElementById('order-success-box');
     const checkoutItemsList = document.getElementById('checkout-items-list');
@@ -610,9 +608,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================================================
+    
     // JOGO DE DESCONTOS (JOGO DA MEMÓRIA)
-    // ==========================================================================
     const memoryBoard = document.getElementById('memory-board');
     const attemptsCountEl = document.getElementById('attempts-count');
     const resultBox = document.getElementById('game-result-box');
@@ -682,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 deck: deck
             }));
         } catch (e) {
-            // Ignora erro de storage
+            
         }
 
         renderBoard(deck, false);
@@ -777,7 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
             current.wonDiscount = wonDiscount;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
         } catch (e) {
-            // Ignora erro de storage
+            
         }
     }
 

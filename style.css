@@ -1,6 +1,3 @@
-/* ==========================================================================
-   1. VARIÁVEIS E CONFIGURAÇÕES EDITORIAL (ALTA GASTRONOMIA)
-   ========================================================================== */
 :root {
     --bg-cream: #FCFBF9;
     --bg-ivory: #FAF7F2;
@@ -69,9 +66,7 @@ h1, h2, h3, h4 {
     margin-bottom: 8px;
 }
 
-/* ==========================================================================
-   2. BARRA SUPERIOR & CABEÇALHO (HEADER VIDRO FOSCO)
-   ========================================================================== */
+
 .top-contact-bar {
     background-color: #161514;
     color: #D8D2C7;
@@ -191,9 +186,6 @@ header .container {
     width: 70%;
 }
 
-/* ==========================================================================
-   3. OVERLAY, MENU LATERAL E GAVETA DO CARRINHO
-   ========================================================================== */
 .overlay {
     position: fixed;
     top: 0;
@@ -435,9 +427,7 @@ header .container {
     transform: translateY(0);
 }
 
-/* ==========================================================================
-   4. ABA 1: INÍCIO (HERO BANNER ESTÁTICO + SEÇÕES EDITORIAIS)
-   ========================================================================== */
+/* ABA 1: INÍCIO (BANNER + SEÇÕES EDITORIAIS) */
 .hero-banner-container {
     position: relative;
     width: 100%;
@@ -679,9 +669,7 @@ header .container {
     margin-top: 6px;
 }
 
-/* ==========================================================================
-   5. ABA 2: CARDÁPIO
-   ========================================================================== */
+/* ABA 2: CARDÁPIO*/
 .menu-hero-header {
     text-align: center;
     padding: 50px 0 10px;
@@ -733,7 +721,7 @@ header .container {
     margin-top: 4px;
 }
 
-/* Filtros Minimalistas */
+/* Filtros Minimalistas bubus */
 .menu-filters {
     display: flex;
     justify-content: center;
@@ -853,9 +841,7 @@ header .container {
     border: 1px solid var(--border-champagne);
 }
 
-/* ==========================================================================
-   6. ABA 3: JOGO DE DESCONTOS
-   ========================================================================== */
+/*ABA 3: JOGO DE DESCONTOS*/
 .game-header {
     text-align: center;
     padding: 55px 0 30px;
@@ -1051,9 +1037,7 @@ header .container {
     background-color: var(--primary-wine-dark);
 }
 
-/* ==========================================================================
-   7. ABA 4: NOSSAS CASAS / CONTATO
-   ========================================================================== */
+/*ABA 4: NOSSAS CASAS / CONTATO*/
 .houses-hero-container {
     position: relative;
     width: 100%;
@@ -1187,9 +1171,7 @@ header .container {
     line-height: 1.5;
 }
 
-/* ==========================================================================
-   8. MODAL DETALHES PIZZA
-   ========================================================================== */
+/* MODAL DETALHES PIZZA*/
 .modal {
     position: fixed;
     top: 50%;
@@ -1359,9 +1341,7 @@ header .container {
     background-color: var(--primary-wine-dark);
 }
 
-/* ==========================================================================
-   9. ABA 5: PAGAMENTO / CHECKOUT
-   ========================================================================== */
+/*9. ABA 5: PAGAMENTO / CHECKOUT */
 .checkout-header {
     text-align: center;
     padding: 45px 0 28px;
@@ -1649,9 +1629,6 @@ header .container {
     line-height: 1.8;
 }
 
-/* ==========================================================================
-   10. FOOTER ASSINADO
-   ========================================================================== */
 .site-footer {
     background-color: #161514;
     color: #B8B2A8;
@@ -1709,9 +1686,7 @@ header .container {
     color: #77726B;
 }
 
-/* ==========================================================================
-   11. RESPONSIVIDADE DESKTOP (>= 768px)
-   ========================================================================== */
+/*RESPONSIVIDADE DESKTOP (>= 768px)*/
 @media (min-width: 768px) {
     .hero-banner-container {
         height: 520px;
